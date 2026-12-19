@@ -16,8 +16,6 @@ test('the packaged app asks for the microphone and the camera and is signed for 
 	}
 });
 
-// Homebrew casks and macOS update checkers outside the app read the bundle's version, so both keys carry the release's
-// display version (1.151.0.4): a bundle reporting VS Code's (1.151.0) looks outdated forever (issue 1269).
 test('the bundle version is the display version, not the base version', () => {
 	for (const key of ['CFBundleShortVersionString', 'CFBundleVersion']) {
 		expect(packageApp).toContain(`\t${key}: displayVersion(product),`);

@@ -103,9 +103,7 @@ async function prepare() {
 		CFBundleIdentifier: product.darwinBundleIdentifier,
 		CFBundleInfoDictionaryVersion: '6.0',
 		CFBundlePackageType: 'APPL',
-		// The release's display version (1.151.0.4), not VS Code's (1.151.0): Homebrew casks and macOS update checkers
-		// such as Mole compare it with the release they see, and a bundle that reports the base version looks outdated
-		// forever. Same version as the zip name and the release tag.
+		// Display version (1.151.0.4), as the zip and tag: Homebrew and Mole compare it (issue 1269).
 		CFBundleShortVersionString: displayVersion(product),
 		CFBundleVersion: displayVersion(product),
 		CFBundleDocumentTypes: reference.CFBundleDocumentTypes,
