@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use exthost::scan::ScannedExtension;
+use gpui::Modifiers;
 use serde_json::Value;
 
 use crate::contextkey::{Context, Expr, implies};
@@ -37,6 +38,41 @@ pub const OS: Os = if cfg!(target_os = "macos") {
 } else {
     Os::Linux
 };
+
+/// clickLinkGesture.ts `createOptions`: the click modifier that triggers a link gesture.
+/// macOS triggers on `platform` (Cmd), Windows and Linux on `control` (Ctrl); `alt` takes over
+/// when `editor.multiCursorModifier` is `ctrlCmd`.
+pub fn link_trigger_held(modifiers: &Modifiers, multi_cursor_is_cmd: bool) -> bool {
+    match multi_cursor_is_cmd {
+        true => modifiers.alt,
+        false => match OS {
+            Os::Macintosh => modifiers.platform,
+            Os::Windows | Os::Linux => modifiers.control,
+        },
+    }
+}
+
+#[cfg(test)]
+mod link_trigger_tests {
+    use super::*;
+
+    fn only_control() -> Modifiers { Modifiers { control: true, ..Modifiers::default() } }
+    fn only_platform() -> Modifiers { Modifiers { platform: true, ..Modifiers::default() } }
+    fn only_alt() -> Modifiers { Modifiers { alt: true, ..Modifiers::default() } }
+
+    #[test]
+    fn link_trigger_is_control_outside_macos() {
+        if OS == Os::Macintosh {
+            assert!(link_trigger_held(&only_platform(), false));
+            assert!(!link_trigger_held(&only_control(), false));
+        } else {
+            assert!(link_trigger_held(&only_control(), false));
+            assert!(!link_trigger_held(&only_platform(), false));
+        }
+        assert!(link_trigger_held(&only_alt(), true));
+        assert!(!link_trigger_held(&only_control(), true));
+    }
+}
 
 /// GPUI's `secondary`: cmd on macOS, ctrl elsewhere, as `KeyMod.CtrlCmd`.
 #[cfg(test)]

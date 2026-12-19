@@ -286,10 +286,10 @@ impl Workbench {
             "on" => true,
             "off" => false,
             // isTriggerModifierPressed: the modifier `editor.multiCursorModifier` leaves free.
-            _ => match self.editor_option(editor, &MULTI_CURSOR_MODIFIER) == "alt" {
-                true => mouse.modifiers.platform,
-                false => mouse.modifiers.alt,
-            },
+            _ => crate::keybindings::link_trigger_held(
+                &mouse.modifiers,
+                self.editor_option(editor, &MULTI_CURSOR_MODIFIER) == "ctrlCmd",
+            ),
         };
         if show {
             let anchor = match mouse.target {

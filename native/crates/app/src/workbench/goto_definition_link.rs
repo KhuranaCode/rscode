@@ -47,12 +47,12 @@ struct LinkDecoration {
 }
 
 impl Workbench {
-    /// clickLinkGesture.ts `createOptions` on macOS: the trigger and side-by-side modifiers.
+    /// clickLinkGesture.ts `createOptions`: the trigger and side-by-side modifiers.
     pub(super) fn link_modifiers(&self, modifiers: Modifiers) -> (bool, bool) {
-        match self.multi_cursor_modifier_is_cmd() {
-            true => (modifiers.alt, modifiers.platform),
-            false => (modifiers.platform, modifiers.alt),
-        }
+        let is_cmd = self.multi_cursor_modifier_is_cmd();
+        let trigger = crate::keybindings::link_trigger_held(&modifiers, is_cmd);
+        let side_by_side = if is_cmd { modifiers.platform } else { modifiers.alt };
+        (trigger, side_by_side)
     }
 
     /// `_onEditorMouseMove`; a move with a button held is a drag, which resets the gesture.

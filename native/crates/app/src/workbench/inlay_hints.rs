@@ -618,12 +618,9 @@ impl Workbench {
         self.schedule_inlay_hints(Duration::ZERO, cx);
     }
 
-    /// clickLinkGesture.ts `hasTriggerModifier`: Cmd, or Alt when `editor.multiCursorModifier` is `ctrlCmd`.
+    /// clickLinkGesture.ts `hasTriggerModifier`: Ctrl (Cmd on macOS), or Alt when `editor.multiCursorModifier` is `ctrlCmd`.
     fn link_modifier(&self, modifiers: Modifiers) -> bool {
-        match self.active_editor_option(&MULTI_CURSOR_MODIFIER) == "ctrlCmd" {
-            true => modifiers.alt,
-            false => modifiers.platform,
-        }
+        crate::keybindings::link_trigger_held(&modifiers, self.active_editor_option(&MULTI_CURSOR_MODIFIER) == "ctrlCmd")
     }
 
     /// `_executeInlayHintProvider`: every provider's hints in a range of a model, by position.

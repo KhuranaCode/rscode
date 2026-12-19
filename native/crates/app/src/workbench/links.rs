@@ -214,12 +214,9 @@ impl Workbench {
         }
     }
 
-    /// `hasTriggerModifier`: Cmd when the multi-cursor modifier is Alt, else Alt, and no other modifier counts.
+    /// `hasTriggerModifier`: Ctrl (Cmd on macOS) when the multi-cursor modifier is Alt, else Alt.
     fn link_trigger_modifier(&self, modifiers: Modifiers) -> bool {
-        match self.multi_cursor_modifier_is_cmd() {
-            true => modifiers.alt,
-            false => modifiers.platform,
-        }
+        crate::keybindings::link_trigger_held(&modifiers, self.multi_cursor_modifier_is_cmd())
     }
 
     /// `getLinkOccurrence`: the link whose range holds the position, edges included.
@@ -328,7 +325,13 @@ impl Workbench {
         let text = &editor.document().lines[anchor.line];
         let column = utf16_column(text, anchor.start) + 1;
         let use_meta_key = !self.multi_cursor_modifier_is_cmd();
-        let kb = if use_meta_key { crate::nls::localize_key(Some("vs/editor/contrib/links/browser/links#links.navigate.kb.meta.mac"), "cmd + click") } else { crate::nls::localize_key(Some("vs/editor/contrib/links/browser/links#links.navigate.kb.alt.mac"), "option + click") };
+        let mac = cfg!(target_os = "macos");
+        let kb = match (use_meta_key, mac) {
+            (true, true) => crate::nls::localize_key(Some("vs/editor/contrib/links/browser/links#links.navigate.kb.meta.mac"), "cmd + click"),
+            (true, false) => crate::nls::localize_key(Some("vs/editor/contrib/links/browser/links#links.navigate.kb.meta"), "ctrl + click"),
+            (false, true) => crate::nls::localize_key(Some("vs/editor/contrib/links/browser/links#links.navigate.kb.alt.mac"), "option + click"),
+            (false, false) => crate::nls::localize_key(Some("vs/editor/contrib/links/browser/links#links.navigate.kb.alt"), "alt + click"),
+        };
         let mut parts = Vec::new();
         for link in &self.links.list {
             let line = anchor.line + 1;
