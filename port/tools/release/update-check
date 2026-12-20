@@ -318,7 +318,12 @@ function launch(run: { app: string; data: string; log: string }) {
 // checkers, and the scenarios below tell the packages apart by VS Code's version.
 function version(app: string) {
 	const file = join(app, 'Contents/Resources/app/product.json');
-	return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).version : '';
+	try {
+		return JSON.parse(readFileSync(file, 'utf8')).version;
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return '';
+		throw error;
+	}
 }
 
 async function processesOf(data: string) {
